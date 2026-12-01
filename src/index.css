@@ -245,26 +245,21 @@ main {
   margin-top: 28px;
 }
 
+/* Deux fonds sur le même élément : l'arc-en-ciel sur toute la boîte, recouvert
+   par un fond nuit opaque jusqu'au bord intérieur de la bordure. L'arc-en-ciel
+   ne se voit donc que dans la bordure, jamais sous le texte. */
 .panel {
+  /* Positionné pour passer devant le fond fixe (.synthwave-bg). */
   position: relative;
   padding: 24px;
   border-radius: 18px;
-  /* Quasi opaque : le fond animé ne doit pas passer sous le texte. */
-  background: rgba(12, 0, 28, 0.96);
-  backdrop-filter: blur(12px);
   line-height: 1.45;
   border: 4px solid transparent;
-  background-clip: padding-box;
+  background:
+    linear-gradient(var(--night), var(--night)) padding-box,
+    conic-gradient(from var(--angle), var(--pink), var(--yellow), var(--green), var(--cyan), var(--purple), var(--pink))
+      border-box;
   box-shadow: 0 0 25px rgba(255, 43, 214, 0.6), 0 0 60px rgba(0, 240, 255, 0.3);
-}
-
-.panel::before {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  z-index: -1;
-  border-radius: inherit;
-  background: conic-gradient(from var(--angle), var(--pink), var(--yellow), var(--green), var(--cyan), var(--purple), var(--pink));
   animation: spin-border 3s linear infinite;
 }
 
@@ -395,7 +390,14 @@ form {
   font-size: 1.2rem;
   letter-spacing: 1px;
   color: #fff;
-  text-shadow: 0 0 6px #000, 0 0 10px var(--pink);
+  /* Contour noir : le dégradé chromé va du foncé au très clair (et défile),
+     le texte doit rester lisible sur toutes ses teintes. */
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000,
+    0 2px 4px #000;
   cursor: pointer;
   border: 3px outset var(--yellow);
   border-radius: 12px;
@@ -529,8 +531,9 @@ form {
   box-shadow: 0 0 12px var(--green);
 }
 
+/* Désactivé pendant une génération : grisé, mais toujours lisible. */
 .history-item:disabled {
-  opacity: 0.5;
+  opacity: 0.7;
   cursor: wait;
 }
 
