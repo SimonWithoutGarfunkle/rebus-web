@@ -1,0 +1,677 @@
+/* ==========================================================================
+   RÉBUS — thème « néon kitsch ». Plus c'est fluo, mieux c'est.
+   Les clignotements restent sous 3 flashs/seconde (photosensibilité), et
+   html.calm (bouton « Calmer les néons » ou prefers-reduced-motion) coupe tout.
+   ========================================================================== */
+
+:root {
+  --pink: #ff2bd6;
+  --cyan: #00f0ff;
+  --yellow: #faff00;
+  --green: #39ff14;
+  --orange: #ff6a00;
+  --purple: #b026ff;
+  --night: #0b0016;
+  --glow-cyan: 0 0 4px #fff, 0 0 10px var(--cyan), 0 0 20px var(--cyan), 0 0 40px var(--cyan);
+
+  font-family: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive, sans-serif;
+  color: #fff;
+  background: var(--night);
+  color-scheme: dark;
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+/* ---------- Fond synthwave : soleil + grille qui défile ---------- */
+
+.synthwave-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(2px 2px at 10% 20%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 80% 10%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 30% 35%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 60% 25%, var(--cyan) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 40%, var(--pink) 50%, transparent 51%),
+    radial-gradient(2px 2px at 45% 8%, var(--yellow) 50%, transparent 51%),
+    linear-gradient(180deg, #0b0016 0%, #2a0050 45%, #ff2bd6 52%, #0b0016 53%);
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+.sun {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 420px;
+  height: 420px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: repeating-linear-gradient(
+      180deg,
+      transparent 0 58%,
+      var(--night) 58% 61%,
+      transparent 61% 66%,
+      var(--night) 66% 70%,
+      transparent 70% 76%,
+      var(--night) 76% 81%
+    ),
+    linear-gradient(180deg, var(--yellow), var(--orange) 45%, var(--pink));
+  box-shadow: 0 0 80px var(--pink), 0 0 160px var(--orange);
+  opacity: 0.55;
+  animation: sun-pulse 3s ease-in-out infinite;
+}
+
+.grid {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -10%;
+  height: 50%;
+  background-image:
+    linear-gradient(var(--cyan) 2px, transparent 2px),
+    linear-gradient(90deg, var(--pink) 2px, transparent 2px);
+  background-size: 60px 60px;
+  transform: perspective(300px) rotateX(60deg);
+  transform-origin: top;
+  opacity: 0.6;
+  animation: grid-scroll 1.2s linear infinite;
+  mask-image: linear-gradient(transparent, #000 40%);
+}
+
+@keyframes grid-scroll {
+  to {
+    background-position: 0 60px, 0 60px;
+  }
+}
+
+@keyframes sun-pulse {
+  50% {
+    box-shadow: 0 0 120px var(--pink), 0 0 240px var(--yellow);
+    opacity: 0.7;
+  }
+}
+
+@keyframes twinkle {
+  to {
+    filter: hue-rotate(40deg) brightness(1.15);
+  }
+}
+
+/* ---------- Bandeau défilant ---------- */
+
+.marquee {
+  overflow: hidden;
+  margin: 0 -16px;
+  padding: 6px 0;
+  border-block: 3px dashed var(--yellow);
+  background: repeating-linear-gradient(45deg, #000 0 20px, #1a0033 20px 40px);
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+}
+
+.marquee-track span {
+  padding-right: 4rem;
+  white-space: nowrap;
+  background: linear-gradient(90deg, var(--pink), var(--yellow), var(--green), var(--cyan), var(--purple), var(--pink));
+  background-size: 200% auto;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow-text 3s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes rainbow-text {
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* ---------- En-tête ---------- */
+
+.header {
+  text-align: center;
+  padding-top: 24px;
+}
+
+.neon-title {
+  margin: 0;
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: clamp(4rem, 14vw, 9rem);
+  letter-spacing: 0.15em;
+  line-height: 1;
+}
+
+.neon-title span {
+  display: inline-block;
+  text-shadow: 0 0 4px #fff, 0 0 12px currentColor, 0 0 28px currentColor, 0 0 60px currentColor;
+  animation:
+    neon-flicker 3.2s infinite,
+    bounce 1.6s ease-in-out infinite;
+}
+
+@keyframes neon-flicker {
+  0%, 18%, 22%, 25%, 53%, 57%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 4px #fff, 0 0 12px currentColor, 0 0 28px currentColor, 0 0 60px currentColor;
+  }
+  20%, 24%, 55% {
+    opacity: 0.35;
+    text-shadow: none;
+  }
+}
+
+@keyframes bounce {
+  50% {
+    transform: translateY(-10px) rotate(-4deg);
+  }
+}
+
+.subtitle {
+  margin: 8px 0 16px;
+  font-size: 1.2rem;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  font-style: italic;
+}
+
+.header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+}
+
+.user-chip {
+  padding: 6px 14px;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  color: var(--green);
+  box-shadow: 0 0 10px var(--green), inset 0 0 10px var(--green);
+  text-shadow: 0 0 6px var(--green);
+}
+
+.construction {
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 6px 16px;
+  color: var(--yellow);
+  font-weight: bold;
+  background: #000;
+  border: 8px solid;
+  border-image: repeating-linear-gradient(-45deg, var(--yellow) 0 10px, #000 10px 20px) 8;
+  text-shadow: 0 0 6px var(--orange);
+}
+
+/* ---------- Panneaux à bordure arc-en-ciel tournante ---------- */
+
+main {
+  margin-top: 28px;
+}
+
+.panel {
+  position: relative;
+  padding: 24px;
+  border-radius: 18px;
+  /* Quasi opaque : le fond animé ne doit pas passer sous le texte. */
+  background: rgba(12, 0, 28, 0.96);
+  backdrop-filter: blur(12px);
+  line-height: 1.45;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 0 25px rgba(255, 43, 214, 0.6), 0 0 60px rgba(0, 240, 255, 0.3);
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle), var(--pink), var(--yellow), var(--green), var(--cyan), var(--purple), var(--pink));
+  animation: spin-border 3s linear infinite;
+}
+
+@keyframes spin-border {
+  to {
+    --angle: 360deg;
+  }
+}
+
+.panel-title {
+  margin: 0 0 16px;
+  text-align: center;
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 2px;
+  color: var(--yellow);
+  text-shadow: 0 0 6px var(--yellow), 3px 3px 0 var(--pink), 6px 6px 0 var(--cyan);
+}
+
+.login {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Formulaires ---------- */
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Consignes : texte net (halo serré), le néon reste dans le liseré. */
+.label {
+  padding-left: 10px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #fff;
+  border-left: 4px solid var(--pink);
+  text-shadow: 0 0 6px rgba(255, 43, 214, 0.7);
+}
+
+.neon-input {
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--yellow);
+  background: #000;
+  border: 3px solid var(--cyan);
+  border-radius: 10px;
+  outline: none;
+  box-shadow: 0 0 10px var(--cyan), inset 0 0 12px rgba(0, 240, 255, 0.4);
+  animation: border-blink 1.2s steps(1) infinite;
+}
+
+.neon-input.big {
+  font-size: 1.6rem;
+}
+
+.neon-input:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 18px var(--pink), 0 0 40px var(--pink), inset 0 0 12px rgba(255, 43, 214, 0.5);
+  animation: none;
+}
+
+.neon-input::placeholder {
+  color: rgba(250, 255, 0, 0.5);
+}
+
+@keyframes border-blink {
+  50% {
+    border-color: var(--green);
+    box-shadow: 0 0 14px var(--green), inset 0 0 12px rgba(57, 255, 20, 0.4);
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  font: inherit;
+  font-size: 1.1rem;
+  color: #e6dcff;
+  background: transparent;
+  border: 2px dashed var(--purple);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.tab.active {
+  border-style: solid;
+  border-color: var(--pink);
+  color: #fff;
+  font-weight: bold;
+  background: rgba(255, 43, 214, 0.25);
+  box-shadow: 0 0 14px var(--pink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---------- Boutons chromés ---------- */
+
+.chrome-button {
+  padding: 12px 22px;
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 0 0 6px #000, 0 0 10px var(--pink);
+  cursor: pointer;
+  border: 3px outset var(--yellow);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ff8af0 0%, var(--pink) 40%, var(--purple) 60%, #ff8af0 100%);
+  background-size: 100% 200%;
+  box-shadow: 0 0 15px var(--pink), 0 0 30px var(--purple);
+  animation: chrome-shine 2s ease-in-out infinite;
+  transition: transform 0.15s;
+}
+
+.chrome-button.alt {
+  background: linear-gradient(180deg, #8affff 0%, var(--cyan) 40%, #0060ff 60%, #8affff 100%);
+  background-size: 100% 200%;
+  box-shadow: 0 0 15px var(--cyan), 0 0 30px #0060ff;
+}
+
+.chrome-button.small {
+  padding: 6px 14px;
+  font-size: 0.95rem;
+}
+
+.chrome-button:hover:not(:disabled) {
+  transform: scale(1.08) rotate(-2deg);
+  animation: chrome-shine 2s ease-in-out infinite, wiggle 0.3s ease-in-out infinite;
+}
+
+.chrome-button:active:not(:disabled) {
+  border-style: inset;
+  transform: scale(0.96);
+}
+
+.chrome-button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.8) brightness(0.6);
+  animation: none;
+}
+
+@keyframes chrome-shine {
+  50% {
+    background-position: 0 100%;
+  }
+}
+
+@keyframes wiggle {
+  0%, 100% {
+    rotate: -2deg;
+  }
+  50% {
+    rotate: 2deg;
+  }
+}
+
+/* ---------- Rébus ---------- */
+
+.rebus-frame {
+  margin: 24px 0 0;
+  padding: 16px;
+  text-align: center;
+  background: #fff;
+  border: 8px ridge var(--yellow);
+  border-radius: 6px;
+  box-shadow: 0 0 20px var(--yellow), 0 0 50px var(--orange);
+  animation: frame-glow 1.5s ease-in-out infinite alternate;
+}
+
+.rebus-frame.loading {
+  opacity: 0.5;
+  filter: blur(2px) hue-rotate(90deg);
+}
+
+.rebus-frame img {
+  max-width: 100%;
+  height: auto;
+}
+
+.rebus-frame figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  color: #222;
+  font-size: 1rem;
+}
+
+.download {
+  margin-left: auto;
+  color: var(--purple);
+  font-weight: bold;
+}
+
+@keyframes frame-glow {
+  to {
+    border-color: var(--pink);
+    box-shadow: 0 0 30px var(--pink), 0 0 70px var(--purple);
+  }
+}
+
+/* ---------- Historique ---------- */
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 520px;
+  margin: 0 0 12px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  text-align: left;
+  color: #fff;
+  cursor: pointer;
+  background: rgba(176, 38, 255, 0.15);
+  border: 2px solid var(--purple);
+  border-radius: 8px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.history-item:hover:not(:disabled) {
+  transform: translateX(6px);
+  border-color: var(--green);
+  box-shadow: 0 0 12px var(--green);
+}
+
+.history-item:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.history-sentence::before {
+  content: '♪ ';
+  color: var(--pink);
+}
+
+.history-item time {
+  font-size: 0.85rem;
+  color: #9ff8ff;
+}
+
+/* ---------- Messages ---------- */
+
+.hint {
+  margin: 0;
+  color: #f2ecff;
+  font-size: 0.95rem;
+}
+
+.center {
+  text-align: center;
+}
+
+.error {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  color: #fff;
+  font-weight: bold;
+  background: #c00;
+  border: 3px double var(--yellow);
+  animation: shake 0.4s ease-in-out 2;
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.corrected strong {
+  color: var(--purple);
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: #000;
+  background: var(--yellow);
+  border-radius: 4px;
+  transform: rotate(8deg);
+}
+
+/* <blink> est mort, vive .blink (2 Hz) */
+.blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.spin {
+  display: inline-block;
+  animation: spin 2s linear infinite;
+}
+
+.spin.reverse {
+  animation-direction: reverse;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Pied de page ---------- */
+
+.footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #ccc;
+}
+
+.visitor-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.digit {
+  display: inline-block;
+  min-width: 1.2em;
+  padding: 2px 0;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  color: var(--green);
+  background: #000;
+  border: 1px solid #444;
+  text-shadow: 0 0 6px var(--green);
+}
+
+/* ---------- Paillettes du curseur ---------- */
+
+.sparkle-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  font-size: 18px;
+  text-shadow: 0 0 8px currentColor;
+  transform: translate(-50%, -50%);
+  animation: sparkle-fall 0.9s ease-out forwards;
+}
+
+@keyframes sparkle-fall {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 40px) scale(0.3) rotate(180deg);
+  }
+}
+
+/* ---------- Mode calme ---------- */
+
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
