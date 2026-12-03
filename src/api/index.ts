@@ -12,4 +12,4 @@ const baseUrl = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replac
 export const api: RebusApi = usingMock ? createMockApi() : createHttpApi(baseUrl)
 
 export { ApiError, SENTENCE_MAX_LENGTH } from './types'
-export type { HistoryEntry, RebusApi, RebusResult, User } from './types'
+export type { HistoryEntry, PlanSegment, RebusApi, RebusResult, RebusSteps, User } from './types'

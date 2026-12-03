@@ -15,6 +15,36 @@ export interface Session {
   user: User
 }
 
+export interface SoundUnit {
+  /** IPA, e.g. "ʃa". */
+  phonemes: string
+  /** Simplified spelling, e.g. "cha". */
+  spelling: string
+}
+
+export interface PlanSegment {
+  kind: 'text' | 'exact' | 'approximate'
+  /** Displayed text, for a text segment. */
+  text: string | null
+  /** Catalogue word pictured, for an image segment. */
+  word: string | null
+  /** Sentence units covered, as IPA (keys of RebusSteps.units). */
+  units: string[]
+  /** Units of the pictured word, for an image segment. */
+  word_units: string[] | null
+  /** e.g. "coda ignorée", "schwa élidé". */
+  approximations: string[]
+}
+
+export interface RebusSteps {
+  phonemes: string[]
+  units: SoundUnit[]
+  /** Plan with exact sounds only. */
+  direct: PlanSegment[]
+  /** Plan allowing approximations: the one drawn in the image. */
+  approximate: PlanSegment[]
+}
+
 export interface RebusResult {
   id: number
   sentence: string
@@ -23,6 +53,7 @@ export interface RebusResult {
   created_at: string
   /** PNG image as a data URL. */
   image: string
+  steps: RebusSteps
 }
 
 export interface HistoryEntry {

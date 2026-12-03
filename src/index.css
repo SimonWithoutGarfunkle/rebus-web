@@ -483,10 +483,158 @@ form {
   font-size: 1rem;
 }
 
-.download {
+.image-actions {
+  display: flex;
+  gap: 16px;
   margin-left: auto;
+}
+
+.download,
+.copy {
   color: var(--purple);
+  font: inherit;
   font-weight: bold;
+}
+
+.copy {
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  background: none;
+  border: none;
+}
+
+/* ---------- Étapes de construction ---------- */
+
+.steps {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.steps-panel {
+  margin-top: 16px;
+  text-align: left;
+}
+
+.steps-list {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps-list > li {
+  position: relative;
+  padding-left: 48px;
+  counter-increment: step;
+}
+
+.steps-list > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: 1.2rem;
+  color: var(--night);
+  background: var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.steps-list h3 {
+  margin: 0;
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 1px;
+  color: var(--yellow);
+}
+
+.steps-list .hint {
+  margin-bottom: 8px;
+}
+
+.phonemes {
+  margin: 0;
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+  color: var(--cyan);
+}
+
+.units {
+  overflow-x: auto;
+}
+
+.units table {
+  border-collapse: collapse;
+}
+
+.units td {
+  padding: 4px 12px;
+  text-align: center;
+  border: 2px solid var(--purple);
+}
+
+.units tr:first-child td {
+  color: var(--cyan);
+}
+
+.units tr:last-child td {
+  font-weight: bold;
+}
+
+.plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.segment {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border: 2px solid;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.segment small {
+  font-size: 0.75rem;
+  color: #f2ecff;
+}
+
+.segment.exact {
+  border-color: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.segment.approximate {
+  border-color: var(--orange);
+  border-style: dashed;
+  box-shadow: 0 0 8px var(--orange);
+}
+
+.segment.text {
+  border-color: #aaa;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-size: 0.85rem;
 }
 
 @keyframes frame-glow {

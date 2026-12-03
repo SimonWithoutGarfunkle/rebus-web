@@ -1,5 +1,7 @@
-import type { FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { SENTENCE_MAX_LENGTH, type RebusResult } from '../api'
+import { canCopyImage, copyImage } from './clipboard'
+import { RebusSteps } from './RebusSteps'
 
 interface Props {
   sentence: string
@@ -10,6 +12,37 @@ interface Props {
   /** Blocks generation without the "in progress" look (e.g. while history loads). */
   disabled: boolean
   error: string | null
+}
+
+type CopyState = 'idle' | 'copied' | 'failed'
+
+const COPY_LABELS: Record<CopyState, string> = {
+  idle: '📋 Copier',
+  copied: '✅ Copié !',
+  failed: '❌ Copie impossible',
+}
+
+function CopyButton({ image }: { image: string }) {
+  const [state, setState] = useState<CopyState>('idle')
+
+  useEffect(() => {
+    if (state === 'idle') return
+    const timer = setTimeout(() => setState('idle'), 1500)
+    return () => clearTimeout(timer)
+  }, [state])
+
+  function copy() {
+    copyImage(image).then(
+      () => setState('copied'),
+      () => setState('failed'),
+    )
+  }
+
+  return (
+    <button type="button" className="copy" onClick={copy}>
+      {COPY_LABELS[state]}
+    </button>
+  )
 }
 
 function downloadName(image: string): string {
@@ -68,19 +101,25 @@ export function Generator({
       {error && <p className="error">⚠ {error}</p>}
 
       {result && (
-        <figure className={generating ? 'rebus-frame loading' : 'rebus-frame'}>
-          <img src={result.image} alt={`Rébus de « ${result.sentence} »`} />
-          <figcaption>
-            {result.corrected && (
-              <span className="corrected">
-                Lu comme : « <strong>{result.corrected}</strong> »
+        <>
+          <figure className={generating ? 'rebus-frame loading' : 'rebus-frame'}>
+            <img src={result.image} alt={`Rébus de « ${result.sentence} »`} />
+            <figcaption>
+              {result.corrected && (
+                <span className="corrected">
+                  Lu comme : « <strong>{result.corrected}</strong> »
+                </span>
+              )}
+              <span className="image-actions">
+                {canCopyImage && <CopyButton key={result.id} image={result.image} />}
+                <a className="download" href={result.image} download={downloadName(result.image)}>
+                  💾 Télécharger
+                </a>
               </span>
-            )}
-            <a className="download" href={result.image} download={downloadName(result.image)}>
-              💾 Télécharger
-            </a>
-          </figcaption>
-        </figure>
+            </figcaption>
+          </figure>
+          <RebusSteps key={result.id} steps={result.steps} />
+        </>
       )}
     </section>
   )

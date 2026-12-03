@@ -5,6 +5,7 @@ import {
   ApiError,
   SENTENCE_MAX_LENGTH,
   type HistoryEntry,
+  type PlanSegment,
   type RebusApi,
   type RebusResult,
   type Session,
@@ -78,11 +79,22 @@ function randomToken(): string {
   return btoa(String.fromCharCode(...bytes)).replace(/[+/=]/g, '')
 }
 
-// ---- Fake rebus picture -------------------------------------------------
-// The real back returns a PNG composed from its catalogue. Here we draw an
-// SVG with random emojis and word fragments: same shape (a data URL), fake content.
+// ---- Fake rebus ---------------------------------------------------------
+// The real back phonetizes the sentence and composes a PNG from its catalogue.
+// Here each word is one "sound unit" (its letters standing for phonemes),
+// pictured by a random emoji or kept as text; the SVG and the steps are both
+// drawn from that fake plan so they stay consistent.
 
-const EMOJIS = ['🐱', '🌙', '🎸', '🍕', '🦄', '🚀', '🌵', '🍩', '👑', '🐙', '🎲', '🍒', '⚡', '🦩', '🥑', '🎁']
+const EMOJIS: Record<string, string> = {
+  '🐱': 'chat', '🌙': 'lune', '🎸': 'guitare', '🍕': 'pizza', '🦄': 'licorne',
+  '🚀': 'fusée', '🌵': 'cactus', '🍩': 'donut', '👑': 'couronne', '🐙': 'pieuvre',
+  '🎲': 'dé', '🍒': 'cerise', '⚡': 'éclair', '🦩': 'flamant', '🥑': 'avocat', '🎁': 'cadeau',
+}
+
+interface FakeSegment {
+  emoji: string | null
+  segment: PlanSegment
+}
 
 function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)]
@@ -92,30 +104,71 @@ function escapeXml(text: string): string {
   return text.replace(/[<>&'"]/g, (char) => `&#${char.charCodeAt(0)};`)
 }
 
-function fakeRebusImage(sentence: string): string {
-  const words = sentence.split(/[\s']+/).filter(Boolean)
+function textSegment(unit: string): PlanSegment {
+  return { kind: 'text', text: unit, word: null, units: [unit], word_units: null, approximations: [] }
+}
+
+function fakePlan(units: string[]): FakeSegment[] {
+  return units.map((unit) => {
+    const draw = Math.random()
+    if (draw >= 0.65) return { emoji: null, segment: textSegment(unit) }
+    const emoji = pick(Object.keys(EMOJIS))
+    const approximate = draw < 0.2 && unit.length > 1
+    return {
+      emoji,
+      segment: {
+        kind: approximate ? 'approximate' : 'exact',
+        text: null,
+        word: EMOJIS[emoji],
+        units: [unit],
+        word_units: [approximate ? unit.slice(0, -1) : unit],
+        approximations: approximate ? ['coda ignorée'] : [],
+      },
+    }
+  })
+}
+
+function fakeImage(plan: FakeSegment[]): string {
   const cell = 140
-  const segments = words.flatMap((word, index) => {
-    const parts: string[] = []
-    if (index > 0) parts.push('+')
-    parts.push(Math.random() < 0.65 ? pick(EMOJIS) : word.slice(0, 4).toUpperCase())
-    return parts
+  const tiles = plan.flatMap(({ emoji, segment }, index) => {
+    const label = emoji ?? segment.text ?? ''
+    return index > 0 ? ['+', label] : [label]
   })
   const perLine = 6
-  const lines = Math.ceil(segments.length / perLine)
-  const width = Math.min(segments.length, perLine) * cell + 40
+  const lines = Math.ceil(tiles.length / perLine)
+  const width = Math.min(tiles.length, perLine) * cell + 40
   const height = lines * cell + 40
-  const tiles = segments
-    .map((segment, i) => {
+  const svgTiles = tiles
+    .map((tile, i) => {
       const x = 20 + (i % perLine) * cell + cell / 2
       const y = 20 + Math.floor(i / perLine) * cell + cell / 2
-      const isEmoji = /\p{Extended_Pictographic}/u.test(segment)
-      const size = isEmoji ? 96 : segment === '+' ? 72 : 48
-      return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, sans-serif" fill="#222">${escapeXml(segment)}</text>`
+      const isEmoji = /\p{Extended_Pictographic}/u.test(tile)
+      const size = isEmoji ? 96 : tile === '+' ? 72 : 48
+      return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, sans-serif" fill="#222">${escapeXml(tile)}</text>`
     })
     .join('')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#fff"/>${tiles}</svg>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#fff"/>${svgTiles}</svg>`
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+function fakeRebus(sentence: string): Pick<RebusResult, 'image' | 'steps'> {
+  const units = sentence
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+  const plan = fakePlan(units)
+  const approximate = plan.map(({ segment }) => segment)
+  return {
+    image: fakeImage(plan),
+    steps: {
+      phonemes: units.flatMap((unit) => [...unit]),
+      units: units.map((unit) => ({ phonemes: unit, spelling: unit })),
+      direct: approximate.map((segment) =>
+        segment.kind === 'approximate' ? textSegment(segment.units[0]) : segment,
+      ),
+      approximate,
+    },
+  }
 }
 
 // ---- API ----------------------------------------------------------------
@@ -190,7 +243,7 @@ export function createMockApi(): RebusApi {
         sentence,
         corrected: corrected === sentence ? null : corrected,
         created_at: entry.created_at,
-        image: fakeRebusImage(corrected),
+        ...fakeRebus(corrected),
       }
     },
 
